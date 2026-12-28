@@ -63,7 +63,7 @@ const FAMOUS={'rema':'Rema (musician)','ice spice':'Ice Spice','wizkid':'Wizkid'
 const history=new Map();
 async function getBuf(url){ const r=await fetch(url,{headers:{'User-Agent':'Mozilla/5.0'}}); if(!r.ok) throw new Error('bad'); const ct=r.headers.get('content-type')||''; if(!ct.includes('image')) throw new Error('not image'); return Buffer.from(await r.arrayBuffer()); }
 function isLogo(u){ const l=u.toLowerCase(); return l.includes('logo')||l.includes('svg')||l.includes('emblem')||l.includes('badge'); }
-function isBadImg(u,q){ const l=u.toLowerCase(); if(q.includes('rema') && (l.includes('bobsled')||l.includes('viessmann')||l.includes('luge')||l.includes('canada')||l.includes('skeleton')||l.includes('moth'))) return true; return false; }
+function isBadImg(u,q){ const l=u.toLowerCase(); if(q.includes('rema') && (l.includes('bobsled')||l.includes('viessmann')||l.includes('luge')||l.includes('canada')||l.includes('skeleton')||l.includes('moth')||l.includes('danbooru')||l.includes('safebooru')||l.includes('jikan'))) return true; return false; }
 async function wiki(q){ try{ const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(q),{headers:{'User-Agent':'NewBot/1.0'}}); const j=await r.json(); if(j.thumbnail?.source && !isLogo(j.thumbnail.source)) return [j.thumbnail.source]; }catch(e){} return []; }
 async function wikimedia(q,n){ try{ const r=await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrnamespace=6&gsrlimit='+n+'&prop=imageinfo&iiprop=url&iiurlwidth=800&origin=*',{headers:{'User-Agent':'NewBot/1.0'}}); const j=await r.json(); const p=j.query?Object.values(j.query.pages):[]; return p.map(x=>x.imageinfo?.[0]?.thumburl||x.imageinfo?.[0]?.url).filter(u=>u && !isLogo(u)); }catch(e){} return []; }
 async function openverse(q,n){ try{ const r=await fetch('https://api.openverse.org/v1/images/?q='+encodeURIComponent(q)+'&page_size='+n,{headers:{'User-Agent':'NewBot/1.0'}}); const j=await r.json(); return (j.results||[]).map(x=>x.url).filter(u=>!isLogo(u)); }catch(e){} return []; }
@@ -96,13 +96,15 @@ async function start(){
       if(BLOCK.some(b=>qLow.includes(b))){ await sock.sendMessage(jid,{text:'⛔ I no fit send that kind picture.\nTry .image rema, .image muzan, .image Bugatti, .image dog'}); return; }
       const mapped=FAMOUS[qLow]||rest;
       const isCar=CARS.some(c=>qLow.includes(c));
-      const isAnime=['muzan','gojo','luffy','naruto','goku'].some(a=>qLow.includes(a));
+      const isAnime=['muzan','gojo','luffy','naruto','goku','demon slayer','jujutsu','one piece','dragon ball'].some(a=>qLow.includes(a));
       const searchQ=isCar ? mapped+' car' : isAnime ? mapped+' anime' : mapped;
       await sock.sendMessage(jid,{text:`🔍 Searching ${count} pic(s) of ${mapped}...`});
       let all=[];
-      const fns=[()=>wiki(mapped),()=>bing(searchQ,20),()=>yahoo(searchQ,10),()=>jikan(rest),()=>kitsu(rest),()=>danbooru(rest),()=>safebooru(rest),()=>openverse(searchQ,20),()=>wikimedia(searchQ,10),()=>ddgLite(searchQ,10),()=>dog(qLow),()=>cat(qLow),()=>nasa(rest,5)];
+      let fns=[];
+      if(isAnime){ fns=[()=>jikan(rest),()=>kitsu(rest),()=>danbooru(rest),()=>safebooru(rest),()=>bing(searchQ,20),()=>yahoo(searchQ,10),()=>wiki(mapped)]; }
+      else { fns=[()=>wiki(mapped),()=>bing(searchQ,20),()=>yahoo(searchQ,10),()=>openverse(searchQ,20),()=>wikimedia(searchQ,10),()=>ddgLite(searchQ,10),()=>dog(qLow),()=>cat(qLow),()=>nasa(rest,5)]; }
       for(const fn of fns){ try{ const r=await fn(); for(const u of r){ if(!all.includes(u) && !isBadImg(u,qLow)) all.push(u); } }catch(e){} }
-      if(!all.length){ const f2=[()=>bing(mapped+' actor',20),()=>bing(mapped+' anime character',20),()=>yahoo(mapped,10)]; for(const fn of f2){ try{ const r=await fn(); for(const u of r) if(!all.includes(u) && !isBadImg(u,qLow)) all.push(u); }catch(e){} } }
+      if(!all.length){ const f2=[()=>bing(mapped+' singer',20),()=>bing(mapped+' actor',20),()=>yahoo(mapped,10)]; for(const fn of f2){ try{ const r=await fn(); for(const u of r) if(!all.includes(u) && !isBadImg(u,qLow)) all.push(u); }catch(e){} } }
       if(!all.length){ await sock.sendMessage(jid,{text:'No photo found for '+rest+', try again in 1 min'}); return; }
       const key=jid+'|'+qLow; const now=Date.now(); let h=history.get(key);
       if(!h || now-h.time>2*60*1000){ h={used:new Set(),time:now}; history.set(key,h); }
