@@ -10,17 +10,14 @@ const MENU = `╔══════════════════╗
 
 📸 *HOW TO USE*
 .image rema
-.image 3 ice spice
+.image 3 cardi b
+.image 3 eminem
 .image Bugatti
 .image muzan
-.image einstein
-.image random
 
 🔄 *ROTATE*
-Ask again in 2 mins
-→ Different pic, same person
-Ask .image 3 cardi b again
-→ Next 3 different pics
+Ask again → Next different pics
+No repeat, no same pic 3 times
 
 ━━━━━━━━━━━━━━━
 🎤 SINGERS
@@ -33,39 +30,34 @@ Tom Holland • Zendaya
 Kevin Hart • The Rock
 
 🎮 STREAMERS
-Kai Cenat • IShowSpeed
-MrBeast • PewDiePie
+Kai Cenat • IShowSpeed • MrBeast
 
 📚 HISTORY
 Einstein • Newton • Mandela
 
 ⚔️ ANIME
-Muzan • Goku • Gojo
-Luffy • Naruto • Vegeta
+Muzan • Goku • Gojo • Vegeta
 
 🚗 CARS
-Bugatti • Lamborghini
-Ferrari • Benz • BMW
+Bugatti • Lamborghini • Ferrari
 
 🐶 ANIMALS
 Dog • Cat • Fox
 
-━━━━━━━━━━━━━━━
 ✨ No AI • Real Photos Only`;
 const CARS=['bugatti','lamborghini','ferrari','benz','mercedes','bmw','toyota','lexus','audi','porsche','rolls royce','bentley','mclaren','tesla','range rover','mustang','corvette','honda','nissan','kia','hyundai','jeep','ford'];
 const BLOCK=['booty','sex','porn','nude','naked','xxx','pussy','dick','ass','bbl'];
-const FAMOUS={'rema':'Rema singer','ice spice':'Ice Spice','wizkid':'Wizkid','davido':'Davido','burna boy':'Burna Boy','asake':'Asake','tems':'Tems','ayra starr':'Ayra Starr','tinubu':'Bola Tinubu','miles macklin':'Miles Macklin','mika in danger force':'Mika','mika danger force':'Mika','mika':'Mika','einstein':'Albert Einstein','albert einstein':'Albert Einstein','newton':'Isaac Newton','shakespeare':'William Shakespeare','mandela':'Nelson Mandela','martin luther king':'Martin Luther King Jr','lincoln':'Abraham Lincoln','queen elizabeth':'Elizabeth II','michael jackson':'Michael Jackson','whitney houston':'Whitney Houston','bob marley':'Bob Marley','tupac':'Tupac Shakur','tom holland':'Tom Holland','zendaya':'Zendaya','robert downey':'Robert Downey Jr.','chris evans':'Chris Evans','scarlett johansson':'Scarlett Johansson','the rock':'Dwayne Johnson','kevin hart':'Kevin Hart','will smith':'Will Smith','angelina jolie':'Angelina Jolie','leonardo dicaprio':'Leonardo DiCaprio','tom cruise':'Tom Cruise','brad pitt':'Brad Pitt','emma watson':'Emma Watson','millie bobby brown':'Millie Bobby Brown','jenna ortega':'Jenna Ortega','sydney sweeney':'Sydney Sweeney','kai cenat':'Kai Cenat','ishowspeed':'IShowSpeed','speed':'IShowSpeed','mrbeast':'MrBeast','pewdiepie':'PewDiePie','ninja':'Ninja','pokimane':'Pokimane','muzan':'Muzan Demon Slayer','gojo':'Gojo Jujutsu Kaisen','luffy':'Luffy One Piece','naruto':'Naruto Uzumaki','goku':'Goku Dragon Ball','vegeta':'Vegeta Dragon Ball','cristiano ronaldo':'Cristiano Ronaldo','messi':'Lionel Messi','neymar':'Neymar','mbappe':'Kylian Mbappe','ronaldo':'Cristiano Ronaldo','eminem':'Eminem','cardi b':'Cardi B'};
+const FAMOUS={'rema':'Rema Nigerian singer','ice spice':'Ice Spice rapper','wizkid':'Wizkid singer','davido':'Davido singer','burna boy':'Burna Boy singer','asake':'Asake singer','tems':'Tems singer','ayra starr':'Ayra Starr singer','tinubu':'Bola Tinubu','miles macklin':'Miles Macklin','mika in danger force':'Mika','mika danger force':'Mika','mika':'Mika','einstein':'Albert Einstein','albert einstein':'Albert Einstein','newton':'Isaac Newton','shakespeare':'William Shakespeare','mandela':'Nelson Mandela','martin luther king':'Martin Luther King Jr','lincoln':'Abraham Lincoln','queen elizabeth':'Elizabeth II','michael jackson':'Michael Jackson','whitney houston':'Whitney Houston','bob marley':'Bob Marley','tupac':'Tupac Shakur','tom holland':'Tom Holland actor','zendaya':'Zendaya actress','robert downey':'Robert Downey Jr actor','chris evans':'Chris Evans actor','scarlett johansson':'Scarlett Johansson actress','the rock':'Dwayne Johnson actor','kevin hart':'Kevin Hart actor','will smith':'Will Smith actor','angelina jolie':'Angelina Jolie actress','leonardo dicaprio':'Leonardo DiCaprio actor','tom cruise':'Tom Cruise actor','brad pitt':'Brad Pitt actor','emma watson':'Emma Watson actress','millie bobby brown':'Millie Bobby Brown actress','jenna ortega':'Jenna Ortega actress','sydney sweeney':'Sydney Sweeney actress','kai cenat':'Kai Cenat streamer','ishowspeed':'IShowSpeed streamer','speed':'IShowSpeed streamer','mrbeast':'MrBeast YouTuber','pewdiepie':'PewDiePie YouTuber','ninja':'Ninja streamer','pokimane':'Pokimane streamer','muzan':'Muzan Demon Slayer','gojo':'Gojo Jujutsu Kaisen','luffy':'Luffy One Piece','naruto':'Naruto Uzumaki','goku':'Goku Dragon Ball','vegeta':'Vegeta Dragon Ball','cristiano ronaldo':'Cristiano Ronaldo','messi':'Lionel Messi','neymar':'Neymar','mbappe':'Kylian Mbappe','ronaldo':'Cristiano Ronaldo','eminem':'Eminem rapper','cardi b':'Cardi B rapper'};
 const ANIME=['muzan','gojo','luffy','naruto','goku','vegeta'];
 let pointer={}; try{ pointer=JSON.parse(fs.readFileSync('pointer.json','utf8')); }catch(e){ pointer={}; }
 function savePointer(){ try{ fs.writeFileSync('pointer.json',JSON.stringify(pointer)); }catch(e){} }
-async function getBuf(url){ const r=await fetch(url,{headers:{'User-Agent':'Mozilla/5.0'}}); if(!r.ok) throw new Error('bad'); const ct=r.headers.get('content-type')||''; if(!ct.includes('image')) throw new Error('not image'); return Buffer.from(await r.arrayBuffer()); }
-function isLogo(u){ const l=u.toLowerCase(); return l.includes('logo')||l.includes('svg')||l.includes('emblem')||l.includes('badge'); }
-function isBad(u,q){ const l=u.toLowerCase(); if(q.includes('rema') && (l.includes('bobsled')||l.includes('viessmann')||l.includes('luge')||l.includes('skeleton')||l.includes('canada')||l.includes('moth'))) return true; return false; }
-async function wiki(q){ try{ const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(q),{headers:{'User-Agent':'NewBot/1.0'}}); const j=await r.json(); if(j.thumbnail?.source && !isLogo(j.thumbnail.source)) return [j.thumbnail.source]; }catch(e){} return []; }
-async function wikimedia(q,n){ try{ const r=await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrnamespace=6&gsrlimit='+n+'&prop=imageinfo&iiprop=url&iiurlwidth=800&origin=*',{headers:{'User-Agent':'NewBot/1.0'}}); const j=await r.json(); const p=j.query?Object.values(j.query.pages):[]; return p.map(x=>x.imageinfo?.[0]?.thumburl||x.imageinfo?.[0]?.url).filter(u=>u && !isLogo(u)); }catch(e){} return []; }
-async function openverse(q,n){ try{ const r=await fetch('https://api.openverse.org/v1/images/?q='+encodeURIComponent(q)+'&page_size='+n,{headers:{'User-Agent':'NewBot/1.0'}}); const j=await r.json(); return (j.results||[]).map(x=>x.url).filter(u=>!isLogo(u)); }catch(e){} return []; }
-async function bing(q,n){ const urls=['https://www.bing.com/images/search?q='+encodeURIComponent(q)+'&count=50','https://cc.bingj.com/images/search?q='+encodeURIComponent(q)+'&count=50']; for(const u of urls){ try{ const r=await fetch(u,{headers:{'User-Agent':'Mozilla/5.0'}}); const h=await r.text(); const out=[]; const re=/\"murl\":\"(https:[^\"]+?)\"/g; let m; while((m=re.exec(h))!==null){ let uu=m[1].replace(/\\u0026/g,'&'); if(!out.includes(uu) && !isLogo(uu)) out.push(uu); if(out.length>=n) break; } if(out.length) return out; }catch(e){} } return []; }
+async function getBuf(url){ const r=await fetch(url,{headers:{'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36'}}); if(!r.ok) throw new Error('bad'); const ct=r.headers.get('content-type')||''; if(!ct.includes('image')) throw new Error('not image'); return Buffer.from(await r.arrayBuffer()); }
+function isLogo(u){ const l=u.toLowerCase(); return l.includes('logo')||l.includes('svg')||l.includes('emblem')||l.includes('badge')||l.includes('test target')||l.includes('evaluation'); }
+function isBad(u,q){ const l=u.toLowerCase(); if(l.includes('bobsled')||l.includes('viessmann')||l.includes('luge')||l.includes('skeleton')||l.includes('evaluation')||l.includes('test target')||l.includes('photographic sciences')) return true; if(q.includes('rema') && (l.includes('moth')||l.includes('canada')||l.includes('piano')||l.includes('orchestra'))) return true; return false; }
+async function wiki(q){ try{ const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(q),{headers:{'User-Agent':'NewBot/1.0'}}); const j=await r.json(); if(j.thumbnail?.source && !isLogo(j.thumbnail.source) && !isBad(j.thumbnail.source,q)) return [j.thumbnail.source]; }catch(e){} return []; }
+async function bing(q,n){ const urls=['https://www.bing.com/images/search?q='+encodeURIComponent(q)+'&count=50','https://cc.bingj.com/images/search?q='+encodeURIComponent(q)+'&count=50']; for(const u of urls){ try{ const r=await fetch(u,{headers:{'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}}); const h=await r.text(); const out=[]; const re=/\"murl\":\"(https:[^\"]+?)\"/g; let m; while((m=re.exec(h))!==null){ let uu=m[1].replace(/\\u0026/g,'&'); if(!out.includes(uu) && !isLogo(uu)) out.push(uu); if(out.length>=n) break; } if(out.length) return out; }catch(e){} } return []; }
 async function yahoo(q,n){ try{ const r=await fetch('https://images.search.yahoo.com/search/images?p='+encodeURIComponent(q),{headers:{'User-Agent':'Mozilla/5.0'}}); const h=await r.text(); const out=[]; const re=/\"imgurl\":\"(https:[^\"]+?)\"/g; let m; while((m=re.exec(h))!==null){ let u=m[1].replace(/\\u0026/g,'&'); if(!out.includes(u) && !isLogo(u)) out.push(u); if(out.length>=n) break; } return out; }catch(e){} return []; }
+async function ddg(q,n){ try{ const r=await fetch('https://html.duckduckgo.com/html/?q='+encodeURIComponent(q),{headers:{'User-Agent':'Mozilla/5.0'}}); const h=await r.text(); const out=[]; const re=/uddg=([^\"&]+)/g; let m; while((m=re.exec(h))!==null){ try{ let u=decodeURIComponent(m[1]); if(u.startsWith('http') && !isLogo(u) && (u.includes('.jpg')||u.includes('.png')||u.includes('.jpeg')||u.includes('.webp'))) if(!out.includes(u)) out.push(u); }catch(e){} if(out.length>=n) break; } return out; }catch(e){} return []; }
 async function dog(q){ try{ if(!q.includes('dog')) return []; const r=await fetch('https://dog.ceo/api/breeds/image/random/8'); const j=await r.json(); return j.message||[]; }catch(e){} return []; }
 async function cat(q){ try{ if(!q.includes('cat')) return []; const r=await fetch('https://api.thecatapi.com/v1/images/search?limit=8'); const j=await r.json(); return j.map(x=>x.url); }catch(e){} return []; }
 async function start(){
@@ -90,36 +82,28 @@ async function start(){
       const isAnime=ANIME.some(a=>qLow.includes(a));
       await sock.sendMessage(jid,{text:`🔍 Searching ${count} pic(s) of ${mapped}...`});
       let all=[];
-      if(isAnime){
-        const b=await bing(mapped,30); all.push(...b.filter(u=>!isBad(u,qLow)));
-        const y=await yahoo(mapped,15); all.push(...y.filter(u=>!isBad(u,qLow) && !all.includes(u)));
-        const o=await openverse(mapped,15); all.push(...o.filter(u=>!isBad(u,qLow) && !all.includes(u)));
-      } else if(isCar){
-        const b=await bing(mapped+' car',30); all.push(...b);
-        const o=await openverse(mapped+' car',15); all.push(...o.filter(u=>!all.includes(u)));
-      } else if(qLow.includes('dog')||qLow.includes('cat')){
-        const d=await dog(qLow); const c=await cat(qLow); all.push(...d,...c);
-        const b=await bing(mapped,25); all.push(...b.filter(u=>!all.includes(u)));
-      } else {
+      if(qLow.includes('dog')||qLow.includes('cat')){ const d=await dog(qLow); const c=await cat(qLow); all.push(...d,...c); }
+      else {
         const w1=await wiki(mapped); all.push(...w1.filter(u=>!isBad(u,qLow)));
-        const b=await bing(mapped,30); all.push(...b.filter(u=>!isBad(u,qLow) && !all.includes(u)));
-        const y=await yahoo(mapped,15); all.push(...y.filter(u=>!isBad(u,qLow) && !all.includes(u)));
-        const o=await openverse(mapped,15); all.push(...o.filter(u=>!isBad(u,qLow) && !all.includes(u)));
-        const w2=await wikimedia(mapped,15); all.push(...w2.filter(u=>!isBad(u,qLow) && !all.includes(u)));
+        const b1=await bing(mapped,30); all.push(...b1.filter(u=>!isBad(u,qLow) && !all.includes(u)));
+        const b2=await bing(mapped+' 2024',20); all.push(...b2.filter(u=>!isBad(u,qLow) && !all.includes(u)));
+        const y=await yahoo(mapped,20); all.push(...y.filter(u=>!isBad(u,qLow) && !all.includes(u)));
+        const d=await ddg(mapped,20); all.push(...d.filter(u=>!isBad(u,qLow) && !all.includes(u)));
+        if(isCar){ const bc=await bing(mapped+' car',20); all.push(...bc.filter(u=>!isBad(u,qLow) && !all.includes(u))); }
       }
+      all=[...new Set(all)];
       if(!all.length){ await sock.sendMessage(jid,{text:'No photo found for '+rest+', try again in 1 min'}); return; }
       const key=jid+'|'+qLow;
-      let startIdx=pointer[key]||0;
-      if(startIdx>=all.length) startIdx=0;
-      let sent=0; let tried=0; let idx=startIdx;
-      while(sent<count && tried<all.length+5){
-        const url=all[idx % all.length];
-        idx++; tried++;
-        try{ const buf=await getBuf(url); await sock.sendMessage(jid,{image:buf,caption:`📷 ${mapped} | ✨ NEWBOT - Pic ${idx}/${all.length}`}); sent++; }catch(e){ continue; }
+      let startIdx=pointer[key]||0; if(startIdx>=all.length) startIdx=0;
+      let sent=0; let sentUrls=new Set(); let idx=startIdx;
+      while(sent<count && idx-startIdx<all.length){
+        const url=all[idx % all.length]; idx++;
+        if(sentUrls.has(url)) continue;
+        try{ const buf=await getBuf(url); await sock.sendMessage(jid,{image:buf,caption:`📷 ${mapped} | ✨ NEWBOT`}); sent++; sentUrls.add(url); }catch(e){ continue; }
       }
       pointer[key]=idx % all.length; savePointer();
       if(sent===0) await sock.sendMessage(jid,{text:'Photos found but them no load, try again'});
-      else if(sent<count) await sock.sendMessage(jid,{text:`Only ${sent} load, ask again for more - e go rotate`});
+      else if(sent<count) await sock.sendMessage(jid,{text:`Na only ${sent} different pics I see now, ask again in 1 min for more`});
     }
   });
 }
