@@ -115,7 +115,7 @@ async function start(){
         const y=await yahoo(mapped,20); all.push(...y.filter(u=>!isBad(u,qLow)));
         const d=await ddg(mapped,20); all.push(...d.filter(u=>!isBad(u,qLow)));
       const w=await wikiPics(mapped,10); all.push(...w.filter(u=>!isBad(u,qLow)));
-      const o=await openverse(mapped,30); all.push(...o.filter(u=>!isBad(u,qLow)));
+      // openverse removed - wrong person
       const cm=await commons(mapped,30); all.push(...cm.filter(u=>!isBad(u,qLow)));
       }
       let seen=new Set(); let uniq=[];
