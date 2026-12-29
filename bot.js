@@ -62,6 +62,23 @@ async function bing(q,n,offset){ const urls=['https://www.bing.com/images/search
 async function yahoo(q,n){ try{ const r=await fetch('https://images.search.yahoo.com/search/images?p='+encodeURIComponent(q),{headers:{'User-Agent':'Mozilla/5.0'}}); const h=await r.text(); const out=[]; const re=/\"imgurl\":\"(https:[^\"]+?)\"/g; let m; while((m=re.exec(h))!==null){ let u=m[1].replace(/\\u0026/g,'&'); if(!out.includes(u) && !isLogo(u)) out.push(u); if(out.length>=n) break; } return out; }catch(e){} return []; }
 async function ddg(q,n){ try{ const r=await fetch('https://html.duckduckgo.com/html/?q='+encodeURIComponent(q),{headers:{'User-Agent':'Mozilla/5.0'}}); const h=await r.text(); const out=[]; const re=/uddg=([^\"&]+)/g; let m; while((m=re.exec(h))!==null){ try{ let u=decodeURIComponent(m[1]); if(u.startsWith('http') && !isLogo(u) && (u.includes('.jpg')||u.includes('.png')||u.includes('.jpeg')||u.includes('.webp'))) if(!out.includes(u)) out.push(u); }catch(e){} if(out.length>=n) break; } return out; }catch(e){} return []; }
 
+
+async function wikiPics(q,n){ try{
+  const title = q.split(' ')[0];
+  const r = await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&titles='+encodeURIComponent(title)+'&prop=pageimages|images&piprop=original&pithumbsize=800&origin=*');
+  const j = await r.json();
+  const pages = Object.values(j.query?.pages||{});
+  let out = [];
+  for(const pg of pages){ if(pg.original?.source) out.push(pg.original.source); if(pg.thumbnail?.source) out.push(pg.thumbnail.source); }
+  // also try media-list for more pics
+  try{
+    const r2 = await fetch('https://en.wikipedia.org/api/rest_v1/page/media-list/'+encodeURIComponent(title));
+    const j2 = await r2.json();
+    const items = j2.items||[];
+    for(const it of items){ const u = it.srcset?.[0]?.src || it.src; if(u && (u.includes('.jpg')||u.includes('.png')||u.includes('.jpeg'))) out.push(u.startsWith('http')?u:'https:'+u); }
+  }catch(e){}
+  return [...new Set(out)].slice(0,n);
+}catch(e){ return []; } }
 async function openverse(q,n){ try{ const r=await fetch('https://api.openverse.org/v1/images/?q='+encodeURIComponent(q)+'&page_size='+n+'&filter_dead=false',{headers:{'User-Agent':'NewBot/1.0'}}); const j=await r.json(); return (j.results||[]).map(x=>x.url||x.foreign_landing_url).filter(Boolean); }catch(e){ return []; } }
 async function commons(q,n){ try{ const r=await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch='+encodeURIComponent(q)+' filetype:bitmap&gsrnamespace=6&gsrlimit='+n+'&prop=imageinfo&iiprop=url&iiurlwidth=800&origin=*'); const j=await r.json(); const pages=Object.values(j.query?.pages||{}); return pages.map(pg=>pg.imageinfo?.[0]?.thumburl||pg.imageinfo?.[0]?.url).filter(Boolean); }catch(e){ return []; } }
 async function dog(q){ try{ if(!q.includes('dog')) return []; const r=await fetch('https://dog.ceo/api/breeds/image/random/8'); const j=await r.json(); return j.message||[]; }catch(e){} return []; }
@@ -97,6 +114,7 @@ async function start(){
         const b2=await bing(mapped+' 2024',20,offset); all.push(...b2.filter(u=>!isBad(u,qLow)));
         const y=await yahoo(mapped,20); all.push(...y.filter(u=>!isBad(u,qLow)));
         const d=await ddg(mapped,20); all.push(...d.filter(u=>!isBad(u,qLow)));
+      const w=await wikiPics(mapped,10); all.push(...w.filter(u=>!isBad(u,qLow)));
       const o=await openverse(mapped,30); all.push(...o.filter(u=>!isBad(u,qLow)));
       const cm=await commons(mapped,30); all.push(...cm.filter(u=>!isBad(u,qLow)));
       }
