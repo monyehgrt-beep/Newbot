@@ -120,6 +120,8 @@ async function start(){
       }
       let seen=new Set(); let uniq=[];
       for(const u of all){ const c=cleanUrl(u); if(!seen.has(c) && !isBad(u,qLow)){ seen.add(c); uniq.push(u); } }
+    // SHUFFLE-FIX: randomise every time
+    for(let i=uniq.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [uniq[i],uniq[j]]=[uniq[j],uniq[i]]; }
       uniq=shuffle(uniq);
       if(!uniq.length){ await sock.sendMessage(jid,{text:'No photo found for '+rest+', try again in 1 min'}); return; }
       let sent=0; let sentClean=new Set();
